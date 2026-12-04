@@ -1,0 +1,22 @@
+schema_version: 6
+id: alloy-REPLACE-WITH-UNIQUE-ID
+name: Alloy OpenAI Hackathon Prep
+organization_id: org_HnzN6KJUhcYpReO2
+scenario_paths: [sim]
+services:
+  sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    resources:
+      gpu: rtx-pro-6000
+    sync:
+      - source: so101
+        target: /workspace/project/so101
+      - source: sim
+        target: /workspace/project/sim
+suites:
+  smoke:
+    description: Physics check without organization assets
+    select:
+      - tags: [smoke]

@@ -1,0 +1,103 @@
+# Hackathon preparation
+
+## Objective
+
+Be ready to turn a newly revealed robotics challenge into a reproducible learning experiment without
+pre-committing to one task. A good submission must show improvement from failed attempts, not merely
+scripted motion.
+
+## Responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| Alloy assets | Robot, workcell, objects, and mechanisms |
+| Isaac Sim | Physics, contacts, sensors, rendering, and evaluation rollouts |
+| Isaac Lab project | Vectorized environments, resets, randomization, and training integration |
+| Antioch | Cloud GPU sessions, run identity, artifacts, metrics, and streamed review |
+| This repository | Task contract, failure labels, HER relabelling reference, and proven SO-101 checks |
+
+The current Antioch project is an Isaac Sim validation project. Create the event's Isaac Lab 3.0
+project separately so its engine and dependencies can be pinned without destabilizing these checks.
+
+## Task contract
+
+Implement every revealed task with:
+
+```text
+observation       robot/task state that is not itself the goal
+achieved_goal     outcome reached by the current state
+desired_goal      outcome requested for this episode
+action            bounded command accepted by the controller
+compute_reward    vectorized reward from achieved and desired goals
+is_success        strict physical success test
+failure_reason    diagnostic label; never part of the reward by accident
+reset             randomized but valid starting state
+```
+
+Begin with privileged simulator state. Add cameras only after the control and learning loop is proven.
+
+## Training comparison
+
+Run the same environment and evaluation seeds with:
+
+1. PPO as a reliable GPU-parallel baseline.
+2. SAC as the off-policy baseline.
+3. SAC plus future-goal HER.
+
+HER must retain the original failed transitions. Relabelled copies use achieved future states as
+alternate desired goals and recompute reward through the environment's real reward function.
+
+## Curriculum
+
+1. Begin near the goal with generous tolerance.
+2. Expand reset randomization after success exceeds the configured threshold.
+3. Tighten tolerances.
+4. Introduce contact, grasping, or orientation complexity.
+5. Randomize mass, friction, latency, and sensor noise.
+6. Evaluate on held-out seeds and ranges wider than training.
+
+## Failure analysis
+
+Record one terminal category per unsuccessful episode:
+
+- `timeout`
+- `collision`
+- `dropped_object`
+- `missed_target`
+- `bad_orientation`
+- `excess_force`
+- `joint_limit`
+- `unstable_motion`
+- `unknown`
+
+Use failure frequencies to select curriculum resets. Do not change the success definition between
+algorithms or between the before/after evaluation.
+
+## Required artifacts
+
+Each training experiment should export:
+
+```text
+checkpoint.pt
+resolved-config.yaml
+training-metrics.jsonl
+evaluation-summary.json
+failure-analysis.json
+evaluation-video.mp4
+```
+
+Keep model version, asset version, seed, observation/action conventions, reward definition, and commit
+SHA in every evaluation summary.
+
+## Hackathon-day sequence
+
+1. Identify robot, task, inputs, success geometry, time limit, and safety limits.
+2. Load assets and validate joint names, limits, scale, collision, and stable reset.
+3. Make one scripted rollout reach success to prove the task is physically achievable.
+4. Implement vectorized reset and strict evaluation.
+5. Train PPO and SAC baselines briefly.
+6. Enable HER only after goal/reward unit tests pass.
+7. Inspect failure distribution and add a curriculum where failures concentrate.
+8. Freeze evaluation seeds, record before/after videos, and download all artifacts.
+9. Attempt sim-to-real only after physical calibration and a low-speed guarded rollout.
+

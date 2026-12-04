@@ -1,0 +1,32 @@
+task:
+  name: replace-on-hackathon-day
+  control_hz: 20
+  episode_seconds: 10
+  observation_mode: privileged_state
+  action_mode: delta_end_effector_pose
+
+goals:
+  position_tolerance_m: 0.005
+  orientation_tolerance_deg: 5
+  sparse_success_reward: 0
+  sparse_failure_reward: -1
+
+randomization:
+  object_position_m: 0.02
+  goal_position_m: 0.02
+  friction_fraction: 0.10
+  mass_fraction: 0.10
+
+algorithms:
+  baseline: ppo
+  off_policy: sac
+  hindsight:
+    enabled: true
+    strategy: future
+    sampled_goals_per_transition: 4
+
+evaluation:
+  episodes: 100
+  fixed_seeds: [101, 202, 303, 404, 505]
+  record_video_episodes: 5
+  report_failure_categories: true
