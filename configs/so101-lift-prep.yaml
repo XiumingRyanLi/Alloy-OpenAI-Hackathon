@@ -11,7 +11,7 @@ grasp_reset:
   phases: [approach, descend, close, lift]
   approach_height_m: 0.03
   grasp_z_offset_m: 0.005
-  # Starting value from pick-101; recalibrate for the selected Alloy asset.
+  # Starting value from pick-101; recalibrate for the selected robot asset.
   finger_center_offset_m: [0.0, -0.015, 0.0]
   close_until_both_finger_contacts: true
 

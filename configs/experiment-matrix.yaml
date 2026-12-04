@@ -1,0 +1,34 @@
+# Same task, observations, training budget, success definition and held-out seeds.
+evaluation:
+  success_spec_version: replace-at-kickoff-v1
+  seed_set: held-out-v1
+  episodes: 100
+  video_episodes: 5
+  safety_metrics: [peak_contact_force, joint_limit_rate]
+
+experiments:
+  - id: ppo-baseline
+    algorithm: ppo
+    hindsight_replay: false
+    curriculum_source: fixed
+
+  - id: sac-baseline
+    algorithm: sac
+    hindsight_replay: false
+    curriculum_source: fixed
+
+  - id: sac-her
+    algorithm: sac
+    hindsight_replay: true
+    her_strategy: future
+    sampled_goals_per_transition: 4
+    curriculum_source: fixed
+
+  - id: sac-her-ai-curriculum
+    algorithm: sac
+    hindsight_replay: true
+    her_strategy: future
+    sampled_goals_per_transition: 4
+    curriculum_source: alloy_evidence_and_robot_learning_scientist
+    require_single_major_change: true
+    require_held_out_improvement: true

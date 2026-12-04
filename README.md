@@ -2,11 +2,12 @@
 
 Preparation repository for goal-conditioned robots that learn from failed attempts.
 
-The repository deliberately separates three concerns:
+The repository deliberately separates four concerns:
 
-- `sim/`: small, validated Antioch scenarios using the Alloy SO-101 asset.
+- `sim/`: small, validated Antioch scenarios using a supplied SO-101 asset.
 - `learning/`: simulator-independent goal, failure, and HER data contracts.
 - `docs/`: the hackathon-day path from a revealed task to training and evaluation.
+- `skills/robot-learning-scientist/`: an evidence-driven AI experiment designer.
 
 The current cloud examples use Antioch SDK `0.5.748`, Isaac Sim `6.0.1`, Python `3.12`, and
 `robots/so101-follower@v2`. The learning scaffold does **not** assume the final challenge is
@@ -64,10 +65,13 @@ The intended first comparison for a sparse, goal-conditioned task is:
 1. PPO baseline.
 2. SAC baseline.
 3. SAC with future-goal Hindsight Experience Replay (HER).
+4. SAC with HER and an AI-selected curriculum grounded in Alloy mission evidence.
 
 The task must expose `observation`, `achieved_goal`, `desired_goal`, a vectorized reward function,
 strict success geometry, reset randomization, and explicit failure labels. See
 [`docs/HACKATHON_PREP.md`](docs/HACKATHON_PREP.md) for the implementation sequence.
+The frozen comparison is in `configs/experiment-matrix.yaml`; the full platform
+loop is documented in [`docs/AI_LEARNING_LOOP.md`](docs/AI_LEARNING_LOOP.md).
 
 For an SO-101 grasp-and-lift task, the repository also includes portable pieces
 adapted from the successful `ggand0/pick-101` MuJoCo work:

@@ -10,11 +10,13 @@ scripted motion.
 
 | Component | Responsibility |
 | --- | --- |
-| Alloy assets | Robot, workcell, objects, and mechanisms |
+| Supplied assets | Robot, workcell, objects, and mechanisms |
 | Isaac Sim | Physics, contacts, sensors, rendering, and evaluation rollouts |
 | Isaac Lab project | Vectorized environments, resets, randomization, and training integration |
 | Antioch | Cloud GPU sessions, run identity, artifacts, metrics, and streamed review |
-| This repository | Task contract, failure labels, HER relabelling reference, and proven SO-101 checks |
+| Alloy | Mission storage, telemetry/recording queries, comparisons, and failure investigation |
+| OpenAI agent | Evidence-backed hypotheses, controlled interventions, and result synthesis |
+| This repository | Task contracts, failure labels, HER, experiment protocol, and proven SO-101 checks |
 
 The current Antioch project is an Isaac Sim validation project. Create the event's Isaac Lab 3.0
 project separately so its engine and dependencies can be pinned without destabilizing these checks.
@@ -43,9 +45,13 @@ Run the same environment and evaluation seeds with:
 1. PPO as a reliable GPU-parallel baseline.
 2. SAC as the off-policy baseline.
 3. SAC plus future-goal HER.
+4. SAC plus HER and an AI-selected curriculum based on Alloy evidence.
 
 HER must retain the original failed transitions. Relabelled copies use achieved future states as
 alternate desired goals and recompute reward through the environment's real reward function.
+The fourth arm must differ from the third by one declared curriculum
+intervention; do not silently change reward, observations, budget, or success
+geometry at the same time. See `configs/experiment-matrix.yaml`.
 
 ## Curriculum
 
@@ -75,7 +81,7 @@ portable parts of the published `pick-101` result. For an Isaac Lab task:
 7. Log every reward component. Keep action-rate smoothing conditional on the
    late lift/hold phase so the easiest strategy is not to remain still.
 
-The values in `configs/so101-lift-prep.yaml` are starting points. The Alloy USD
+The values in `configs/so101-lift-prep.yaml` are starting points. The selected USD
 asset remains authoritative for scale, frames, joint limits and collision
 geometry.
 
@@ -120,6 +126,8 @@ SHA in every evaluation summary.
 4. Implement vectorized reset and strict evaluation.
 5. Train PPO and SAC baselines briefly.
 6. Enable HER only after goal/reward unit tests pass.
-7. Inspect failure distribution and add a curriculum where failures concentrate.
-8. Freeze evaluation seeds, record before/after videos, and download all artifacts.
-9. Attempt sim-to-real only after physical calibration and a low-speed guarded rollout.
+7. Upload or connect evaluation missions to Alloy and investigate the dominant failure cluster.
+8. Use the Robot Learning Scientist skill to propose one evidence-backed curriculum change.
+9. Run the fourth experiment on the frozen evaluation protocol and accept or reject it.
+10. Record before/after videos, metrics, mission/run IDs, and the experiment decision.
+11. Attempt sim-to-real only after physical calibration and a low-speed guarded rollout.
