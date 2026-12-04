@@ -56,6 +56,29 @@ alternate desired goals and recompute reward through the environment's real rewa
 5. Randomize mass, friction, latency, and sensor noise.
 6. Evaluate on held-out seeds and ranges wider than training.
 
+## SO-101 grasp-and-lift baseline
+
+The `learning/cartesian.py` and `learning/lift_reward.py` modules port the
+portable parts of the published `pick-101` result. For an Isaac Lab task:
+
+1. Resolve the TCP by the asset's `gripperframe` equivalent; visualize both the
+   measured TCP and commanded target before training.
+2. Use Cartesian delta XYZ plus gripper as the action space, backed by a damped
+   Jacobian solve and explicit joint/workspace limits.
+3. Script a valid reset as approach, descend, contact-based close and lift.
+4. Compensate for the fixed/moving-finger asymmetry. Treat the configured 15 mm
+   offset as an initial value to calibrate, not an asset-independent truth.
+5. Detect a grasp using named contact sensors on both fingers. Avoid numeric
+   geometry IDs, which change when an asset is edited.
+6. If mesh contact is unstable, add small invisible primitive colliders at the
+   finger pads and validate that their scale and pose match the visual mesh.
+7. Log every reward component. Keep action-rate smoothing conditional on the
+   late lift/hold phase so the easiest strategy is not to remain still.
+
+The values in `configs/so101-lift-prep.yaml` are starting points. The Alloy USD
+asset remains authoritative for scale, frames, joint limits and collision
+geometry.
+
 ## Failure analysis
 
 Record one terminal category per unsuccessful episode:
@@ -100,4 +123,3 @@ SHA in every evaluation summary.
 7. Inspect failure distribution and add a curriculum where failures concentrate.
 8. Freeze evaluation seeds, record before/after videos, and download all artifacts.
 9. Attempt sim-to-real only after physical calibration and a low-speed guarded rollout.
-

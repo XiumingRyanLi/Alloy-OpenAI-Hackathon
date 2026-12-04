@@ -69,6 +69,18 @@ The task must expose `observation`, `achieved_goal`, `desired_goal`, a vectorize
 strict success geometry, reset randomization, and explicit failure labels. See
 [`docs/HACKATHON_PREP.md`](docs/HACKATHON_PREP.md) for the implementation sequence.
 
+For an SO-101 grasp-and-lift task, the repository also includes portable pieces
+adapted from the successful `ggand0/pick-101` MuJoCo work:
+
+- damped least-squares Cartesian control in `learning/cartesian.py`;
+- an asymmetric-finger, four-phase top-down grasp plan;
+- a decomposed V11-style lift reward in `learning/lift_reward.py`;
+- simulator integration values in `configs/so101-lift-prep.yaml`.
+
+These helpers are deliberately simulator-independent. Wire them to the event's
+Isaac Lab articulation, named contacts and reset manager rather than importing
+the upstream ROCm/MuJoCo environment wholesale. See `THIRD_PARTY_NOTICES.md`.
+
 ## Safety and repository hygiene
 
 - Simulation commands never command a physical follower.

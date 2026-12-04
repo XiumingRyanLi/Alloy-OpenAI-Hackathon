@@ -1,0 +1,34 @@
+# Portable semantics to reproduce in the event's Isaac Lab environment.
+controller:
+  action_space: cartesian_delta_xyz_gripper
+  damping: 0.1
+  max_joint_delta: 0.5
+  action_scale_m: 0.02
+  tcp_site: gripperframe
+  lock_wrist_for_scripted_reset: true
+
+grasp_reset:
+  phases: [approach, descend, close, lift]
+  approach_height_m: 0.03
+  grasp_z_offset_m: 0.005
+  # Starting value from pick-101; recalibrate for the selected Alloy asset.
+  finger_center_offset_m: [0.0, -0.015, 0.0]
+  close_until_both_finger_contacts: true
+
+reward:
+  version: adapted-v11
+  target_height_m: 0.08
+  smoothing_start_height_m: 0.06
+  action_rate_scale: 0.01
+
+contact:
+  require_named_static_and_moving_finger_contacts: true
+  prefer_primitive_finger_pad_colliders: true
+  reject_mesh_only_grasp_contacts: true
+
+curriculum:
+  stages:
+    - cube_grasped_at_target_height
+    - cube_grasped_near_table
+    - open_gripper_near_cube
+    - full_reach_grasp_lift
